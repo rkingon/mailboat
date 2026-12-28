@@ -11,7 +11,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
-    <Compile Include="../Shared/Css.cs;../Shared/PreviewProtocol.cs" LinkBase="Shared" />
+    <Compile Include="../Shared/Css.cs;../Shared/Support.cs;../Shared/PreviewProtocol.cs" LinkBase="Shared" />
     <InternalsVisibleTo Include="Mailboat.Testing" />
     <InternalsVisibleTo Include="Mailboat.Tests" />
   </ItemGroup>

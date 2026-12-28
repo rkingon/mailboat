@@ -1,0 +1,84 @@
+name: Publish
+
+# Every push to main: pending changes become a release pull request, and each release merged but not yet tagged is
+# published from the commit that made it, oldest first, then tagged and given a GitHub release. Publishing uses
+# nuget.org Trusted Publishing: the policy is bound to this repo, this file name (publish.yml) and the "nuget"
+# environment, so renaming any of them breaks publishing. No API key is stored anywhere.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One at a time, none cancelled: a run replacing a queued one still finds every untagged release.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+      releases: ${{ steps.plan.outputs.releases }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # KeyBump's actions install the KeyBump their tag names, so they're pinned by tag.
+      - id: plan
+        uses: rkingon/dotnet-keybump/actions/plan@v0.4.1
+
+  # Every run, whatever plan decided: it drafts the release when changes wait, and withdraws its pull request
+  # when none do; neither reads history.
+  release-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # A token of a person or an App (KEYBUMP_TOKEN) starts the pull request's checks on their own; GITHUB_TOKEN's
+      # wait for approval.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.KEYBUMP_TOKEN || github.token }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: rkingon/dotnet-keybump/actions/release-pr@v0.4.1
+        with:
+          github-token: ${{ secrets.KEYBUMP_TOKEN || github.token }}
+
+  publish:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.releases || '[]')[0] != null
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - uses: rkingon/dotnet-keybump/actions/publish@v0.4.1
+        with:
+          nuget-api-key: ${{ steps.login.outputs.NUGET_API_KEY }}
+          github-token: ${{ secrets.KEYBUMP_TOKEN || github.token }}
+          pack: |
+            dotnet build "$SOLUTION" -c Release -p:Version="$VERSION"
+            dotnet test --project tests/Mailboat.Tests -c Release --no-build
+            dotnet test --project tests/Mailboat.Cli.Tests -c Release --no-build
+            dotnet pack "$SOLUTION" -c Release --no-build -p:Version="$VERSION" -o "$OUT"

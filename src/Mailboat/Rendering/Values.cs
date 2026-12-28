@@ -8,20 +8,32 @@ namespace Mailboat.Rendering;
 internal sealed partial class Values
 {
     private readonly Dictionary<string, string> _always = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Dictionary<string, string>> _byMedia = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Dictionary<string, (string Value, int Order)>> _byMedia = new(StringComparer.Ordinal);
     private readonly Uri? _baseUrl;
 
     public Values(IEnumerable<Stylesheet> sheets, MailboatOptions options)
     {
         _baseUrl = options.BaseUrl;
-        foreach (var (media, variable) in sheets.SelectMany(s => s.Variables))
+        // An !important one wins over any that isn't, so it's set after them.
+        foreach (var (order, (media, variable)) in sheets.SelectMany(s => s.Variables).OrderBy(v => v.Variable.Important).Index())
         {
-            var into = _always;
-            if (media is not null && !_byMedia.TryGetValue(media, out into))
+            if (media is null)
+            {
+                _always[variable.Property] = variable.Value;
+                if (variable.Important)
+                {
+                    foreach (var changed in _byMedia.Values)
+                    {
+                        changed.Remove(variable.Property);
+                    }
+                }
+                continue;
+            }
+            if (!_byMedia.TryGetValue(media, out var into))
             {
                 _byMedia[media] = into = new(StringComparer.Ordinal);
             }
-            into![variable.Property] = variable.Value;
+            into[variable.Property] = (variable.Value, order);
         }
         foreach (var (name, value) in options.Theme)
         {
@@ -40,9 +52,13 @@ internal sealed partial class Values
     /// <summary>The media queries that change a variable, so what's written with it changes there too.</summary>
     public IEnumerable<string> Medias => _byMedia.Keys;
 
-    public string Resolve(string value, string? media)
+    public string Resolve(string value, string? media) => Resolve(value, media, out _);
+
+    /// <param name="order">Where the last of the media query's own variables in it was set, or -1 with none.</param>
+    public string Resolve(string value, string? media, out int order)
     {
-        var resolved = value.Contains("var(", StringComparison.OrdinalIgnoreCase) ? Variables(value, media, []) : value;
+        order = -1;
+        var resolved = value.Contains("var(", StringComparison.OrdinalIgnoreCase) ? Variables(value, media, [], ref order) : value;
         if (resolved.Contains("rem", StringComparison.OrdinalIgnoreCase))
         {
             // Outlook on Windows reads no rem; an email has no root size but the clients' own 16 pixels.
@@ -80,7 +96,7 @@ internal sealed partial class Values
             : new Uri(_baseUrl, trimmed).AbsoluteUri;
     }
 
-    private string Variables(string value, string? media, HashSet<string> resolving)
+    private string Variables(string value, string? media, HashSet<string> resolving, ref int order)
     {
         var result = new StringBuilder();
         for (var i = 0; i < value.Length;)
@@ -95,7 +111,12 @@ internal sealed partial class Values
             var inside = value[(start + 4)..end];
             var comma = inside.IndexOf(',', StringComparison.Ordinal);
             var name = (comma < 0 ? inside : inside[..comma]).Trim();
-            var found = (media is not null && _byMedia.TryGetValue(media, out var changed) && changed.TryGetValue(name, out var v)) || _always.TryGetValue(name, out v) ? v : null;
+            var found = _always.GetValueOrDefault(name);
+            if (media is not null && _byMedia.TryGetValue(media, out var changed) && changed.TryGetValue(name, out var set))
+            {
+                found = set.Value;
+                order = Math.Max(order, set.Order);
+            }
             if (found is null && comma < 0)
             {
                 throw new EmailRenderException($"{name} is a variable no stylesheet of this email declares. Fix: :root {{ {name}: <value>; }} in a shared .css file, or a fallback, var({name}, <value>).");
@@ -104,7 +125,7 @@ internal sealed partial class Values
             {
                 throw new EmailRenderException($"{name} is a variable whose value comes back to itself. Fix: give it a value of its own.");
             }
-            result.Append(Variables(found ?? inside[(comma + 1)..].Trim(), media, resolving));
+            result.Append(Variables(found ?? inside[(comma + 1)..].Trim(), media, resolving, ref order));
             resolving.Remove(name);
             i = Math.Min(end + 1, value.Length);
         }

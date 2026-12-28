@@ -16,12 +16,12 @@ Emails as Razor components, checked by the build.
 ```sh
 dotnet new tool-manifest   # once per repository
 dotnet tool install Mailboat.Cli
-dotnet mailboat new YourApp.Emails
-dotnet mailboat dev --project YourApp.Emails
+dotnet mailboat new src/YourApp.Emails
+dotnet mailboat dev --project src/YourApp.Emails
 ```
 
 `new` writes a Razor class library that references `Mailboat`, with one email in it. Templates live in a project of their
-own ([why](docs/rules.md#mail009)); the app references that project.
+own ([why](https://github.com/rkingon/mailboat/blob/main/docs/rules.md#mail009)); the app references that project.
 
 ## A template
 
@@ -78,7 +78,8 @@ Every `.css` file in the project is shared by all its emails. A `Card.razor.css`
 
 Rules are written on each element by the cascade you know: importance, specificity, order. What can't be (media
 queries, states, fonts) goes in one small style block, only the parts the email uses. Variables become their values, so a
-dark `--paper` changes every rule that reads it, and `rem` becomes pixels.
+dark `--paper` changes every rule that reads it, and `rem` becomes pixels. An email says it supports dark mode only when
+its CSS does.
 
 The variables are also your theme. Set them for every email with `MailboatOptions.Theme`, or for one, such as a tenant's,
 with `RenderAsync(email, theme: new Dictionary<string, string> { ["--brand"] = tenant.Colour })`.
@@ -95,7 +96,7 @@ selectors' specificity.
 | `Section` | A full-width block |
 | `Row`, `Column` | Side by side; `<Row Stack>` puts them one above another on a phone |
 | `Heading`, `Paragraph`, `Anchor`, `Image`, `Divider` | What they say |
-| `Button` | A link with a background and padding that hold in Outlook |
+| `Button` | A link with a background, padding and margin that hold in Outlook |
 | `Spacer` | Vertical space that holds everywhere |
 | `MsoOnly`, `NotMso` | For Outlook on Windows alone, and for everything else |
 
@@ -106,7 +107,7 @@ elements work too, inlined and checked the same.
 
 | | |
 |---|---|
-| `dotnet mailboat dev` | Every template and sample in the browser, at phone width, in dark mode, as text and source, rebuilt as you save |
+| `dotnet mailboat dev` | Every template and sample in the browser, at phone width, in dark mode, as text and source, with its model to edit in a form, rebuilt as you save |
 | `dotnet mailboat check` | Renders every sample and fails on what a client would break: for CI |
 | `dotnet mailboat export` | Writes them as `.html` and `.txt`, to send to a real client or a testing service |
 | `dotnet mailboat explain MAIL002` | Why a rule exists and the shape it wants |
@@ -137,4 +138,4 @@ who is told what, and never sees HTML.
   Before a new layout goes out, `export` it and open it in the clients you care about, Outlook on Windows first.
 - **Tailwind.** The CSS is yours.
 
-[The rules](docs/rules.md) · [Decisions](docs/decisions) · [Changelog](CHANGELOG.md)
+[The rules](https://github.com/rkingon/mailboat/blob/main/docs/rules.md) · [Decisions](https://github.com/rkingon/mailboat/tree/main/docs/decisions) · [Changelog](https://github.com/rkingon/mailboat/blob/main/CHANGELOG.md)

@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Mailboat.Tests;
 
 public sealed class PipelineTests
@@ -75,6 +77,38 @@ public sealed class PipelineTests
         Assert.Equal("@media (max-width: 600px){.m1{color:red!important}}@media (max-width: 400px){.m2{color:black!important}}", head);
     }
 
+    [Theory]
+    [InlineData("D { .a { color: white } } P { .a { color: black } } D { .a { color: red } }", "P{.m{color:black!important}}D{.m{color:red!important}}")]
+    [InlineData("D { .a { color: red } } P { .a { color: black } } D { .b { margin: 0 } }", "D{.m{color:red!important}}P{.m{color:black!important}}")]
+    [InlineData("D { p.a { color: red } } P { .a { color: black } }", "P{.m{color:black!important}}D{.m{color:red!important}}")]
+    [InlineData("P { .a { font-size: 14px } } D { .a { color: white } }", "P{.m{font-size:14px!important}}D{.m{color:white!important}}")]
+    [InlineData("D { p.a { padding: 4px } } P { .a { padding-left: 0 } }", "P{.m{padding-left:0!important}}D{.m{padding:4px!important}}")]
+    [InlineData("D { :root { --ink: white } } P { :root { --ink: black } } D { :root { --ink: red } } .a { color: var(--ink) }", "P{.m{color:black!important}}D{.m{color:red!important}}")]
+    [InlineData("D { :root { --ink: white } } .a { color: var(--ink) } P { p.a { color: black } }", "D{.m{color:white!important}}P{.m{color:black!important}}")]
+    public void Of_two_queries_that_hold_at_once_the_stronger_rule_is_written_last(string css, string head)
+    {
+        static string Queries(string text) => text.Replace("D{", "@media (prefers-color-scheme: dark){", StringComparison.Ordinal).Replace("P{", "@media (max-width: 600px){", StringComparison.Ordinal);
+        Assert.Equal(Queries(head), Regex.Replace(Head(":root { --ink: blue } " + Queries(css.Replace(" {", "{", StringComparison.Ordinal)), "<p class=\"a\">x</p>"), @"\.m\d", ".m"));
+    }
+
+    [Theory]
+    [InlineData(":root { --ink: red !important; --ink: blue }")]
+    [InlineData(":root { --ink: red !important } @media (max-width: 600px) { :root { --ink: blue } }")]
+    public void An_important_variable_stays(string css) =>
+        Assert.Contains("<body><p style=\"color:red\">x</p>", Run(css + " .a { color: var(--ink) }", "<p class=\"a\">x</p>").Email.Html);
+
+    [Theory]
+    [InlineData("<div style=\"display:flex\">x</div>", "display: flex on a <div>")]
+    [InlineData("<div class=\"themed\">x</div>", "rgba(0, 0, 0, .5) on a <div>")]
+    [InlineData("<table><tbody><tr><td style=\"margin:4px\">x</td></tr></tbody></table>", "no margin")]
+    public void A_style_made_at_run_time_is_held_to_what_the_build_holds_css_to(string body, string says)
+    {
+        var options = new MailboatOptions { Theme = new Dictionary<string, string> { ["--ink"] = "rgba(0, 0, 0, .5)" } };
+        var finding = Assert.Single(Run(":root { --ink: red } .themed { color: var(--ink) }", body + body, options).Findings);
+        Assert.Contains(says, finding);
+        Assert.Contains("Fix:", finding);
+    }
+
     [Fact]
     public void A_media_rule_the_cascade_beats_is_not_carried() =>
         Assert.Equal("", Head("p.a { color: black } @media (max-width: 600px) { p { color: red } }", "<p class=\"a\">x</p>"));
@@ -109,6 +143,33 @@ public sealed class PipelineTests
             "<table><tbody><tr><td data-mailboat=\"button\"><a class=\"a\" href=\"https://x.example\">x</a></td></tr></tbody></table>");
         Assert.Contains("<td style=\"background-color:red;mso-padding-alt:8px 16px 8px 20px\" class=\"m2\">", body);
         Assert.DoesNotContain("data-mailboat", body);
+    }
+
+    private const string Button = "<table><tbody><tr><td data-mailboat=\"button-space\"><table><tbody><tr><td data-mailboat=\"button\"><a class=\"mailboat-button a\" href=\"https://x.example\">x</a></td></tr></tbody></table></td></tr></tbody></table>";
+
+    [Theory]
+    [InlineData("", "0 0 16px")]
+    [InlineData(".a { margin: 0 }", "0")]
+    [InlineData(".a { margin: -4px auto 8px }", "0 0 8px")]
+    public void A_buttons_margin_is_the_padding_around_it(string css, string space)
+    {
+        var body = Body(css, Button);
+        Assert.StartsWith($"<table><tbody><tr><td style=\"padding:{space}\"><table>", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("margin", body);
+    }
+
+    [Fact]
+    public void A_buttons_margin_in_a_query_is_around_it_too() =>
+        Assert.Equal("@media (max-width: 600px){.m1{padding-bottom:4px!important}}", Head("@media (max-width: 600px) { .a { margin-bottom: 4px } }", Button));
+
+    [Fact]
+    public void Dark_mode_is_claimed_only_by_an_email_that_has_it()
+    {
+        const string claim = "<meta name=\"color-scheme\" content=\"light dark\">";
+        const string dark = "@media (prefers-color-scheme: dark) { .a { color: white } }";
+        Assert.Contains(claim, Run(dark, "<p class=\"a\">x</p>").Email.Html);
+        Assert.DoesNotContain("color-scheme", Run(dark, "<p>x</p>").Email.Html);
+        Assert.DoesNotContain("color-scheme", Run("@media (max-width: 600px) { .a { color: red } }", "<p class=\"a\">x</p>").Email.Html);
     }
 
     [Fact]

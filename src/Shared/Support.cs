@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace Mailboat.Analyzers;
+namespace Mailboat.Css;
 
 /// <summary>
 /// The CSS an email's layout or colour can't rest on, from caniemail.com: what Outlook on Windows or Gmail ignores and the

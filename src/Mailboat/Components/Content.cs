@@ -56,8 +56,9 @@ public sealed class Anchor : EmailContainerComponent
 }
 
 /// <summary>
-/// A link drawn as a button. <c>class</c> gives its background, colour, padding and corners. Outlook on Windows gets its
-/// padding from the cell around it: there its corners are square and its words alone are the link.
+/// A link drawn as a button. <c>class</c> gives its background, colour, padding, corners and the margin around it.
+/// Outlook on Windows gets its padding from the cell around it: there its corners are square and its words alone are the
+/// link.
 /// </summary>
 public sealed class Button : EmailContainerComponent
 {
@@ -70,16 +71,25 @@ public sealed class Button : EmailContainerComponent
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        OpenTable(builder, 0, width: null, Align);
+        // Aligned by a cell around it: a table with an align of its own floats, and what follows wraps beside it.
+        OpenTable(builder, 0);
         builder.OpenElement(7, "tr");
         builder.OpenElement(8, "td");
+        builder.AddAttribute(9, "align", Align);
+        builder.AddAttribute(10, EmailPipeline.Marker, "button-space");
+        OpenTable(builder, 11, width: null);
+        builder.OpenElement(18, "tr");
+        builder.OpenElement(19, "td");
         // The pipeline gives the cell what Outlook draws a button by, from what the link's own style comes to.
-        builder.AddAttribute(9, EmailPipeline.Marker, "button");
-        builder.OpenElement(10, "a");
-        builder.AddAttribute(11, "href", Href);
-        builder.AddAttribute(12, "target", "_blank");
-        Author(builder, 13, "mailboat-button");
-        builder.AddContent(16, ChildContent);
+        builder.AddAttribute(20, EmailPipeline.Marker, "button");
+        builder.OpenElement(21, "a");
+        builder.AddAttribute(22, "href", Href);
+        builder.AddAttribute(23, "target", "_blank");
+        Author(builder, 24, "mailboat-button");
+        builder.AddContent(27, ChildContent);
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseElement();
         builder.CloseElement();
         builder.CloseElement();
         builder.CloseElement();

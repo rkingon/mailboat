@@ -5,7 +5,9 @@ using Mailboat.Css;
 namespace Mailboat.Rendering;
 
 /// <summary>A declaration that won, with where its value came from.</summary>
-internal sealed record Won(string Property, string Value, Condition From, string Written);
+/// <param name="Rank">How strong it is among everything said of its element; the cascade's own order.</param>
+/// <param name="VariableOrder">Where the media query's last variable in it was set, which settles two of one rank.</param>
+internal sealed record Won(string Property, string Value, Condition From, string Written, int Rank, int VariableOrder);
 
 /// <summary>The CSS cascade for one element: which declarations win under a condition, in the order that keeps them won.</summary>
 internal sealed class Cascade(IReadOnlyList<Stylesheet> sheets, Values values)
@@ -58,12 +60,14 @@ internal sealed class Cascade(IReadOnlyList<Stylesheet> sheets, Values values)
         public List<Won> Under(Condition condition)
         {
             var won = new List<Won>();
-            foreach (var claim in _claims)
+            for (var rank = 0; rank < _claims.Count; rank++)
             {
+                var claim = _claims[rank];
                 if (condition.Implies(claim.From))
                 {
                     won.RemoveAll(w => w.Property == claim.Declaration.Property || Covers(claim.Declaration.Property, w.Property));
-                    won.Add(new(claim.Declaration.Property, _values.Resolve(claim.Declaration.Value, condition.Media), claim.From, claim.Declaration.Value));
+                    var value = _values.Resolve(claim.Declaration.Value, condition.Media, out var variableOrder);
+                    won.Add(new(claim.Declaration.Property, value, claim.From, claim.Declaration.Value, rank, variableOrder));
                 }
             }
             return won;
@@ -112,6 +116,30 @@ internal sealed class Cascade(IReadOnlyList<Stylesheet> sheets, Values values)
             }
             return changed;
         }
+    }
+
+    /// <summary>
+    /// What each condition changes, each with the layer of blocks it goes in: where two conditions that hold at once set one
+    /// property, the stronger is written after the weaker, however their media queries were ordered first.
+    /// </summary>
+    internal static ILookup<Condition, (int Layer, Won Won)> Layered(IReadOnlyList<(Condition Condition, List<Won> Changed)> conditions)
+    {
+        var placed = new List<(int Layer, int Index, Won Won)>();
+        foreach (var (index, won) in conditions.SelectMany((c, i) => c.Changed.Select(w => (Index: i, Won: w))).OrderBy(c => c.Won.Rank).ThenBy(c => c.Won.VariableOrder))
+        {
+            var layer = 0;
+            foreach (var before in placed)
+            {
+                if (Kind(before.Index) == Kind(index) && (before.Won.Property == won.Property || Covers(before.Won.Property, won.Property) || Covers(won.Property, before.Won.Property)))
+                {
+                    layer = Math.Max(layer, before.Index > index ? before.Layer + 1 : before.Layer);
+                }
+            }
+            placed.Add((layer, index, won));
+        }
+        return placed.ToLookup(p => conditions[p.Index].Condition, p => (p.Layer, p.Won));
+
+        (bool, bool) Kind(int index) => (conditions[index].Condition.Media is null, conditions[index].Condition.State is null);
     }
 
     public Claims Of(IElement element) => Claims.Of(element, sheets, values);

@@ -5,27 +5,30 @@ namespace Mailboat.Cli;
 /// <summary><c>new</c>: a templates project with one email, its stylesheet and its samples.</summary>
 internal static partial class Scaffold
 {
-    public static void Write(string parent, string name)
+    /// <param name="path">Where it goes, from <paramref name="from"/>: its last part is the project's name.</param>
+    public static void Write(string from, string path)
     {
+        path = path.TrimEnd('/', Path.DirectorySeparatorChar);
+        var folder = Path.GetFullPath(path, from);
+        var name = Path.GetFileName(folder);
         if (!Name().IsMatch(name))
         {
-            throw new CliException($"'{name}' isn't a project's name. Fix: letters, digits and dots, <YourApp>.Emails.");
+            throw new CliException($"'{name}' isn't a project's name. Fix: letters, digits and dots, <YourApp>.Emails, or the path to one, src/<YourApp>.Emails.");
         }
-        var folder = Path.Combine(parent, name);
         if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any())
         {
             throw new CliException($"{folder} isn't empty, and nothing in it was touched. Fix: another name, or an empty folder.");
         }
-        var central = Central(parent);
+        var central = Central(Path.GetDirectoryName(folder)!);
         Directory.CreateDirectory(folder);
         foreach (var (file, text) in Files(name, central is null))
         {
             File.WriteAllText(Path.Combine(folder, file), text.ReplaceLineEndings("\n"));
         }
         Console.WriteLine($"""
-            Created {name}, with one email in Welcome.razor.{(central is null ? "" : $"\nIts version goes in {central}: <PackageVersion Include=\"Mailboat\" Version=\"{Cli.Version}\" />")}
+            Created {path}, with one email in Welcome.razor.{(central is null ? "" : $"\nIts version goes in {central}: <PackageVersion Include=\"Mailboat\" Version=\"{Cli.Version}\" />")}
 
-              dotnet mailboat dev --project {name}
+              dotnet mailboat dev --project {path}
             """);
     }
 

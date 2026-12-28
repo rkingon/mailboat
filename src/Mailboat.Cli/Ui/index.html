@@ -6,7 +6,7 @@
   <title>Mailboat</title>
   <link rel="icon" href="/_mailboat/icon.svg">
   <link rel="stylesheet" href="/_mailboat/app.css">
-  <script src="/_mailboat/app.js" defer></script>
+  <script src="/_mailboat/app.js" type="module"></script>
 </head>
 <body>
   <aside>
@@ -34,9 +34,16 @@
     </div>
     <section id="findings" hidden aria-label="What a mail client would break"></section>
     <div id="stage">
-      <iframe id="frame" title="The email" hidden></iframe>
-      <pre id="source" hidden tabindex="0"></pre>
-      <p id="empty">Building…</p>
+      <div id="paper">
+        <iframe id="frame" title="The email" hidden></iframe>
+        <pre id="source" hidden tabindex="0"></pre>
+        <p id="empty" role="status">Building…</p>
+      </div>
+      <section id="model" hidden aria-label="The sample's model">
+        <header><h2>Model</h2><button type="button" id="reset" hidden>Reset</button></header>
+        <p id="uneditable" hidden></p>
+        <form id="form"></form>
+      </section>
     </div>
   </main>
 </body>

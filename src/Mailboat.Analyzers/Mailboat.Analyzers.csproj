@@ -9,7 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
-    <Compile Include="../Shared/Css.cs" LinkBase="Shared" />
+    <Compile Include="../Shared/Css.cs;../Shared/Support.cs" LinkBase="Shared" />
     <InternalsVisibleTo Include="Mailboat.Tests" />
   </ItemGroup>
 </Project>
