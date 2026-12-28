@@ -92,7 +92,12 @@ public sealed class ConsumerTests(Consumer consumer) : IClassFixture<Consumer>
             {
             }
 
+            // The last build's process is ended just after the next one's templates are up.
             var last = Workers(dev);
+            for (var waited = Stopwatch.StartNew(); last.Count > 1 && waited.Elapsed < TimeSpan.FromSeconds(10); await Task.Delay(100))
+            {
+                last = Workers(dev);
+            }
             Assert.Single(last);
             Assert.Empty(first.Intersect(last));
 
