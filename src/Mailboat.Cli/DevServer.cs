@@ -116,28 +116,18 @@ internal static partial class DevServer
                 await context.Response.WriteAsync(JsonSerializer.Serialize(new { error = e.Message }, PreviewProtocol.Json));
             }
         });
-        app.MapGet("/_mailboat/frame", async context =>
+        app.MapGet("/_mailboat/frame", async (HttpContext context, int render, string? scheme) =>
         {
             context.Response.ContentType = "text/html; charset=utf-8";
             // Sandboxed by the response, so it holds in a tab of its own too: an email runs no script, and neither does its preview.
             // Its origin is kept, with nothing in it to use that, for the page to keep the reader's place across edits.
             context.Response.Headers.ContentSecurityPolicy = "sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox; script-src 'none'; frame-src 'none'";
-            try
+            if (rendered.Find(render) is not { } html)
             {
-                var query = context.Request.Query;
-                var html = query.ContainsKey("render") ? rendered.Find(query["render"].ToString())
-                    : (await RenderAsync(query["template"].ToString(), query["sample"].ToString(), null, context.RequestAborted)).Html;
-                if (html is null)
-                {
-                    context.Response.StatusCode = StatusCodes.Status404NotFound;
-                    return;
-                }
-                await context.Response.WriteAsync(Scheme(html, query["scheme"] == "dark"));
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
             }
-            catch (CliException)
-            {
-                context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-            }
+            await context.Response.WriteAsync(Scheme(html, scheme == "dark"));
         });
 
         var assets = Path.Combine(Path.GetDirectoryName(project)!, "wwwroot");
@@ -203,11 +193,11 @@ internal static partial class DevServer
             }
         }
 
-        public string? Find(string id)
+        public string? Find(int id)
         {
             lock (_gate)
             {
-                return int.TryParse(id, out var number) ? _html.GetValueOrDefault(number) : null;
+                return _html.GetValueOrDefault(id);
             }
         }
     }

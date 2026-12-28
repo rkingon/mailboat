@@ -56,8 +56,9 @@ public sealed class Anchor : EmailContainerComponent
 }
 
 /// <summary>
-/// A link drawn as a button. <c>class</c> gives its background, colour, padding, corners and the margin around it. Outlook on Windows gets its
-/// padding from the cell around it: there its corners are square and its words alone are the link.
+/// A link drawn as a button. <c>class</c> gives its background, colour, padding, corners and the margin around it.
+/// Outlook on Windows gets its padding from the cell around it: there its corners are square and its words alone are the
+/// link.
 /// </summary>
 public sealed class Button : EmailContainerComponent
 {

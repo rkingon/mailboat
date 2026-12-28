@@ -19,7 +19,7 @@ internal static partial class Scaffold
         {
             throw new CliException($"{folder} isn't empty, and nothing in it was touched. Fix: another name, or an empty folder.");
         }
-        var central = Central(from: Path.GetDirectoryName(folder)!);
+        var central = Central(Path.GetDirectoryName(folder)!);
         Directory.CreateDirectory(folder);
         foreach (var (file, text) in Files(name, central is null))
         {
@@ -33,9 +33,9 @@ internal static partial class Scaffold
     }
 
     /// <summary>The repository's central package versions, where it keeps them.</summary>
-    private static string? Central(string from)
+    private static string? Central(string folder)
     {
-        for (var at = new DirectoryInfo(from); at is not null; at = at.Parent)
+        for (var at = new DirectoryInfo(folder); at is not null; at = at.Parent)
         {
             var props = Path.Combine(at.FullName, "Directory.Packages.props");
             if (File.Exists(props))

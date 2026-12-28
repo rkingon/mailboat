@@ -154,7 +154,10 @@ function model(current, given) {
   $('reset').hidden = !edited;
   if (!given) {
     // An edit that doesn't render keeps its form, to be put right; one with no form of its own has Reset.
-    if (!formed.startsWith(key(current))) $('form').replaceChildren();
+    if (!formed.startsWith(key(current))) {
+      $('form').replaceChildren();
+      $('uneditable').hidden = true;
+    }
     return;
   }
   if (formed === of) return;

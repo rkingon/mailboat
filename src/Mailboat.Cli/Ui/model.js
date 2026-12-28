@@ -9,15 +9,10 @@ function element(name, attributes = {}, ...children) {
 
 /** Fills `into` with the form; `changed` is given the whole model at each edit that can be read. */
 export function modelForm(into, schema, model, changed) {
-  let value = model;
   const root = resolved(schema);
-  const send = next => {
-    value = next;
-    changed(value);
-  };
-  into.replaceChildren(root.type && types(root).includes('object') && root.properties && value !== null
-    ? fields(root, value, () => send(value))
-    : field('Model', root, value, send));
+  into.replaceChildren(types(root).includes('object') && root.properties && model !== null
+    ? fields(root, model, () => changed(model))
+    : field('Model', root, model, changed));
 
   /** A schema with its `$ref` followed. */
   function resolved(part) {
