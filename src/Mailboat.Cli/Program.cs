@@ -20,7 +20,7 @@ namespace Mailboat.Cli
                          --project <path>
               export   Write every sample as .html and .txt
                          --project <path>   --output <folder>   --base-url <https://your-app/>
-              new      Scaffold a templates project: dotnet mailboat new <YourApp>.Emails
+              new      Scaffold a templates project: dotnet mailboat new src/<YourApp>.Emails
               explain  Why a rule exists, and the shape it wants: dotnet mailboat explain MAIL001
               version  This tool's version
             """;
@@ -50,8 +50,8 @@ namespace Mailboat.Cli
                         return await Samples.CheckAsync(new Options(rest, "project"), stop.Token);
                     case ["export", .. var rest]:
                         return await Samples.ExportAsync(new Options(rest, "project", "output", "base-url"), stop.Token);
-                    case ["new", var name]:
-                        Scaffold.Write(Directory.GetCurrentDirectory(), name);
+                    case ["new", var path]:
+                        Scaffold.Write(Directory.GetCurrentDirectory(), path);
                         return 0;
                     case ["explain", var rule]:
                         Console.WriteLine(Rulebook.Section(rule));

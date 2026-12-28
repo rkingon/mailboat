@@ -1,3 +1,5 @@
+import { modelForm } from '/_mailboat/model.js';
+
 const $ = id => document.getElementById(id);
 const clip = 102 * 1024;
 const choices = { view: 'preview', width: 'full', scheme: 'light' };
@@ -5,6 +7,11 @@ const choices = { view: 'preview', width: 'full', scheme: 'light' };
 let state = { revision: 0, building: true, errors: [], templates: [] };
 let shown = '';
 let asked = 0;
+let formed = '';
+let waiting = 0;
+
+/** Each sample's model as it was edited, for as long as the page is open. */
+const edits = new Map();
 
 for (const name of Object.keys(choices)) {
   choices[name] = sessionStorage.getItem(name) ?? choices[name];
@@ -51,49 +58,128 @@ function list() {
     ...state.errors.map(error => element('pre', error)));
 }
 
+function key({ template, sample }) {
+  return JSON.stringify([template, sample]);
+}
+
 async function show(again = false) {
   list();
   for (const [name, value] of Object.entries(choices)) {
     for (const button of $(name).querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.value === value);
   }
   const current = selected();
-  $('bar').hidden = !current;
-  $('empty').hidden = !!current;
   if (!current) {
+    asked++;
+    shown = '';
     $('empty').textContent = state.building ? 'Building…' : state.errors.length ? '' : 'No templates yet: a .razor file with @inherits EmailTemplate<YourEmail, YourModel>.';
-    $('frame').hidden = $('source').hidden = $('findings').hidden = true;
+    $('empty').hidden = false;
+    $('bar').hidden = $('frame').hidden = $('source').hidden = $('findings').hidden = $('model').hidden = true;
     return;
   }
-  const query = new URLSearchParams({ ...current, revision: state.revision });
-  if (!again && shown === query.toString()) return;
-  shown = query.toString();
+  const now = key(current) + state.revision;
+  if (!again && shown === now) return;
+  if (!shown.startsWith(key(current))) {
+    // Another sample: nothing on the page is of it yet.
+    $('frame').hidden = $('source').hidden = $('findings').hidden = $('model').hidden = true;
+    $('subject').textContent = $('size').textContent = '';
+    $('empty').textContent = 'Rendering…';
+    $('empty').hidden = false;
+  }
+  shown = now;
 
   const number = ++asked;
-  const response = await fetch('/_mailboat/email?' + query);
-  const email = await response.json();
+  const edited = edits.get(key(current));
+  let answer;
+  try {
+    const response = await fetch('/_mailboat/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...current, model: edited }),
+    });
+    answer = await response.json();
+  } catch {
+    answer = { error: 'The preview server didn’t answer. Is dotnet mailboat dev still running?' };
+  }
   if (number !== asked) return;
 
-  const findings = email.error ? [email.error] : email.findings;
-  $('subject').textContent = email.subject ?? 'This email can’t be sent';
-  $('size').textContent = email.error ? '' : `${(email.bytes / 1024).toFixed(1)} KB of the ${clip / 1024} KB Gmail shows`;
+  const { email, error } = answer;
+  const findings = error ? [error] : email.findings;
+  $('bar').hidden = false;
+  $('subject').textContent = email?.subject ?? 'This email can’t be sent';
+  $('size').textContent = error ? '' : `${(email.bytes / 1024).toFixed(1)} KB of the ${clip / 1024} KB Gmail shows`;
   $('findings').hidden = findings.length === 0;
-  $('findings').replaceChildren(element('h2', email.error ? 'It doesn’t render' : 'A mail client would break this'), ...findings.map(f => element('p', f)));
-  document.title = `${email.subject ?? 'Error'} · Mailboat`;
+  $('findings').replaceChildren(element('h2', error ? 'It doesn’t render' : 'A mail client would break this'), ...findings.map(f => element('p', f)));
+  document.title = `${email?.subject ?? 'Error'} · Mailboat`;
+  model(current, email?.model);
 
   const preview = choices.view === 'preview';
   $('width').hidden = $('scheme').hidden = !preview;
-  $('frame').hidden = !preview || !!email.error;
-  $('source').hidden = preview || !!email.error;
-  $('source').textContent = choices.view === 'text' ? email.text : email.html;
-  $('frame').dataset.width = choices.width;
-  const source = `/_mailboat/frame?${query}&scheme=${choices.scheme}`;
-  if (preview && !email.error && $('frame').getAttribute('src') !== source) {
-    // Replaced, not navigated: each edit would be a step for the back button.
-    const frame = $('frame').cloneNode();
-    frame.setAttribute('src', source);
-    $('frame').replaceWith(frame);
+  $('source').hidden = preview || !!error;
+  $('source').textContent = error ? '' : choices.view === 'text' ? email.text : email.html;
+  if (!preview || error) {
+    $('frame').hidden = $('empty').hidden = true;
+    return;
   }
+  await load(`/_mailboat/frame?render=${answer.frame}&scheme=${choices.scheme}`, number);
 }
+
+/** The next email in place of the last once it has loaded, so an edit never blinks, and at the same place in it. */
+async function load(source, number) {
+  const last = $('frame');
+  const next = last.cloneNode();
+  next.removeAttribute('id');
+  next.hidden = true;
+  next.dataset.width = choices.width;
+  next.setAttribute('src', source);
+  const loaded = new Promise(resolve => next.addEventListener('load', resolve, { once: true }));
+  last.after(next);
+  await loaded;
+  if (number !== asked) {
+    next.remove();
+    return;
+  }
+  const top = last.hidden ? 0 : last.contentWindow.scrollY;
+  last.remove();
+  next.id = 'frame';
+  next.hidden = false;
+  $('empty').hidden = true;
+  next.contentWindow.scrollTo(0, top);
+}
+
+/** The form for a sample's model, made again only when it's of something else: a person may be typing in it. */
+function model(current, given) {
+  const edited = edits.get(key(current));
+  const of = key(current) + JSON.stringify(given);
+  $('model').hidden = !given && !edited;
+  $('reset').hidden = !edited;
+  if (!given) {
+    // An edit that doesn't render keeps its form, to be put right; one with no form of its own has Reset.
+    if (!formed.startsWith(key(current))) $('form').replaceChildren();
+    return;
+  }
+  if (formed === of) return;
+  formed = of;
+  $('uneditable').hidden = !given.problem;
+  $('uneditable').textContent = given.problem ?? '';
+  if (given.problem) {
+    $('form').replaceChildren();
+    return;
+  }
+  modelForm($('form'), given.schema, structuredClone(edited ?? given.values ?? null), next => {
+    edits.set(key(current), next);
+    $('reset').hidden = false;
+    clearTimeout(waiting);
+    waiting = setTimeout(() => show(true), 150);
+  });
+}
+
+$('form').addEventListener('submit', event => event.preventDefault());
+$('reset').addEventListener('click', () => {
+  edits.delete(key(selected()));
+  clearTimeout(waiting);
+  formed = '';
+  show(true);
+});
 
 addEventListener('hashchange', () => show());
 

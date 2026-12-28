@@ -10,7 +10,8 @@ bump: minor
 - **Nine rules, each an error with its fix:** MAIL001 to MAIL009, for what mail clients break on.
 
 ## Mailboat.Cli
-- **`dotnet mailboat dev`** previews every template and sample live: phone width, dark mode, text, source, size.
+- **`dotnet mailboat dev`** previews every template and sample live: phone width, dark mode, text, source, size, and a form
+  over the sample's model.
 - **`check`, `export`, `new` and `explain`.**
 
 ## Mailboat.Testing

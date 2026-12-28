@@ -74,6 +74,7 @@ internal static partial class DevServer
 
         app.MapGet("/", context => AssetAsync(context, "index.html", "text/html; charset=utf-8"));
         app.MapGet("/_mailboat/app.js", context => AssetAsync(context, "app.js", "text/javascript; charset=utf-8"));
+        app.MapGet("/_mailboat/model.js", context => AssetAsync(context, "model.js", "text/javascript; charset=utf-8"));
         app.MapGet("/_mailboat/app.css", context => AssetAsync(context, "app.css", "text/css; charset=utf-8"));
         app.MapGet("/_mailboat/icon.svg", context => AssetAsync(context, "icon.svg", "image/svg+xml"));
         app.MapGet("/_mailboat/events", async context =>
@@ -93,12 +94,21 @@ internal static partial class DevServer
             {
             }
         });
-        app.MapGet("/_mailboat/email", async context =>
+        var rendered = new RenderedFrames();
+        app.MapPost("/_mailboat/email", async context =>
         {
+            // JSON alone, which another site's page can't send here without being asked first.
+            if (!context.Request.HasJsonContentType())
+            {
+                context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
+                return;
+            }
+            var asked = await context.Request.ReadFromJsonAsync<EmailRequest>(PreviewProtocol.Json, context.RequestAborted);
             context.Response.ContentType = "application/json; charset=utf-8";
             try
             {
-                await context.Response.WriteAsync(JsonSerializer.Serialize(await RenderAsync(context), PreviewProtocol.Json));
+                var email = await RenderAsync(asked!.Template, asked.Sample, asked.Model, context.RequestAborted);
+                await context.Response.WriteAsync(JsonSerializer.Serialize(new { email, frame = rendered.Add(email.Html) }, PreviewProtocol.Json));
             }
             catch (CliException e)
             {
@@ -110,10 +120,19 @@ internal static partial class DevServer
         {
             context.Response.ContentType = "text/html; charset=utf-8";
             // Sandboxed by the response, so it holds in a tab of its own too: an email runs no script, and neither does its preview.
-            context.Response.Headers.ContentSecurityPolicy = "sandbox allow-popups allow-popups-to-escape-sandbox; script-src 'none'; frame-src 'none'";
+            // Its origin is kept, with nothing in it to use that, for the page to keep the reader's place across edits.
+            context.Response.Headers.ContentSecurityPolicy = "sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox; script-src 'none'; frame-src 'none'";
             try
             {
-                await context.Response.WriteAsync(Scheme((await RenderAsync(context)).Html, context.Request.Query["scheme"] == "dark"));
+                var query = context.Request.Query;
+                var html = query.ContainsKey("render") ? rendered.Find(query["render"].ToString())
+                    : (await RenderAsync(query["template"].ToString(), query["sample"].ToString(), null, context.RequestAborted)).Html;
+                if (html is null)
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+                await context.Response.WriteAsync(Scheme(html, query["scheme"] == "dark"));
             }
             catch (CliException)
             {
@@ -126,10 +145,10 @@ internal static partial class DevServer
         app.UseStaticFiles(new StaticFileOptions { FileProvider = Directory.Exists(assets) ? new PhysicalFileProvider(assets) : new NullFileProvider() });
         return app;
 
-        async Task<PreviewEmail> RenderAsync(HttpContext context)
+        async Task<PreviewEmail> RenderAsync(string template, string sample, JsonElement? model, CancellationToken cancellationToken)
         {
             var worker = session.Worker ?? throw new CliException("Nothing is built yet.");
-            return await worker.RenderAsync(context.Request.Query["template"].ToString(), context.Request.Query["sample"].ToString(), $"http://localhost:{port}/", context.RequestAborted);
+            return await worker.RenderAsync(template, sample, $"http://localhost:{port}/", cancellationToken, model);
         }
     }
 
@@ -161,6 +180,36 @@ internal static partial class DevServer
             }
         }
         throw new CliException($"No port from {FirstPort} to {FirstPort + 99} is free. Fix: --port <port>.");
+    }
+
+    private sealed record EmailRequest(string Template, string Sample, JsonElement? Model = null);
+
+    /// <summary>The last emails rendered, for the frame to load as they were: an edited model is too long for its URL.</summary>
+    private sealed class RenderedFrames
+    {
+        private const int Kept = 32;
+
+        private readonly Lock _gate = new();
+        private readonly Dictionary<int, string> _html = [];
+        private int _last;
+
+        public int Add(string html)
+        {
+            lock (_gate)
+            {
+                _html[++_last] = html;
+                _html.Remove(_last - Kept);
+                return _last;
+            }
+        }
+
+        public string? Find(string id)
+        {
+            lock (_gate)
+            {
+                return int.TryParse(id, out var number) ? _html.GetValueOrDefault(number) : null;
+            }
+        }
     }
 
     [GeneratedRegex(@"\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)", RegexOptions.IgnoreCase)]

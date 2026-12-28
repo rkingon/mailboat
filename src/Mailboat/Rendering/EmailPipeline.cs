@@ -40,6 +40,17 @@ internal static partial class EmailPipeline
         var head = Style(document, sheets, values);
         Resolve(document, values);
         var text = PlainText.Of(document);
+        if (Dark().IsMatch(head))
+        {
+            // Only where it's so: a client told an email has a dark look leaves its colours alone.
+            foreach (var name in new[] { "color-scheme", "supported-color-schemes" })
+            {
+                var meta = document.CreateElement("meta");
+                meta.SetAttribute("name", name);
+                meta.SetAttribute("content", "light dark");
+                document.Head!.AppendChild(meta);
+            }
+        }
         if (head.Length > 0)
         {
             var style = document.CreateElement("style");
@@ -102,16 +113,29 @@ internal static partial class EmailPipeline
             (IElement? behind, var button) = element.ParentElement?.GetAttribute(Marker) == "button" ? ((IElement?)element.ParentElement, true)
                 : element.GetAttribute(Marker) == "page" ? (document.Body, false)
                 : (null, false);
+            var around = button ? element.Closest($"[{Marker}=button-space]") : null;
             var classes = new List<string>();
             var classesBehind = new List<string>();
+            var classesAround = new List<string>();
             foreach (var condition in conditions)
             {
                 var changed = claims.ChangedUnder(condition);
+                if (around is not null)
+                {
+                    Conditioned(Space(changed), condition, classesAround);
+                    changed.RemoveAll(Margin);
+                }
                 Conditioned(changed, condition, classes);
                 if (behind is not null)
                 {
                     Conditioned([.. changed.Where(Background)], condition, classesBehind);
                 }
+            }
+            if (around is not null)
+            {
+                Add(around, "style", Written(Space(always)), ';');
+                Add(around, "class", string.Join(' ', classesAround), ' ');
+                always.RemoveAll(Margin);
             }
             Set(element, "style", Written(always));
             Set(element, "class", string.Join(' ', classes));
@@ -193,6 +217,19 @@ internal static partial class EmailPipeline
         }
     }
 
+    private static bool Margin(Won won) => won.Property == "margin" || won.Property.StartsWith("margin-", StringComparison.Ordinal);
+
+    /// <summary>
+    /// A button's margin as the padding of the cell around it: on the link it would widen the coloured cell instead. What
+    /// padding can't be, <c>auto</c> or below zero, is none.
+    /// </summary>
+    private static List<Won> Space(IEnumerable<Won> won) =>
+        [.. won.Where(Margin).Select(w => w with
+        {
+            Property = "padding" + w.Property["margin".Length..],
+            Value = string.Join(' ', w.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(v => v == "auto" || v[0] == '-' ? "0" : v)),
+        })];
+
     private static bool Background(Won won) => won.Property is "background" or "background-color";
 
     /// <summary>
@@ -239,6 +276,9 @@ internal static partial class EmailPipeline
 
     [GeneratedRegex($"<!--{MsoOnly.Start}-->(.*?)<!--{MsoOnly.End}-->", RegexOptions.Singleline)]
     private static partial Regex MsoContent();
+
+    [GeneratedRegex(@"prefers-color-scheme\s*:\s*dark", RegexOptions.IgnoreCase)]
+    private static partial Regex Dark();
 
     [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline)]
     private static partial Regex Comment();

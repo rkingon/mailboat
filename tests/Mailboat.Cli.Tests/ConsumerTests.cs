@@ -107,6 +107,15 @@ public sealed class ConsumerTests(Consumer consumer) : IClassFixture<Consumer>
             Assert.Contains("sandbox", Assert.Single(frame.Headers.GetValues("Content-Security-Policy")));
             Assert.Contains("@media (min-width:0px)", await frame.Content.ReadAsStringAsync());
 
+            const string edited = """{ "template": "Harbor.Emails.Welcome", "sample": "Grace", "model": { "Name": "Edsger", "ConfirmUrl": "/confirm" } }""";
+            using var json = new StringContent(edited, System.Text.Encoding.UTF8, "application/json");
+            using var answered = await client.PostAsync(new Uri("/_mailboat/email", UriKind.Relative), json);
+            using var answer = JsonDocument.Parse(await answered.Content.ReadAsStringAsync());
+            Assert.Equal("Welcome, Edsger", answer.RootElement.GetProperty("email").GetProperty("subject").GetString());
+            Assert.Contains("Welcome, Edsger", await client.GetStringAsync(new Uri($"/_mailboat/frame?render={answer.RootElement.GetProperty("frame").GetInt32()}", UriKind.Relative)));
+            using var simple = new StringContent(edited, System.Text.Encoding.UTF8, "text/plain");
+            Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await client.PostAsync(new Uri("/_mailboat/email", UriKind.Relative), simple)).StatusCode);
+
             if (!OperatingSystem.IsWindows())
             {
                 using var kill = Process.Start("kill", [dev.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)]);

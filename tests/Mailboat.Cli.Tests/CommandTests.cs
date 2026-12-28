@@ -25,12 +25,30 @@ public sealed class CommandTests
         {
             Scaffold.Write(folder.FullName, "Harbor.Emails");
             Assert.Contains("isn't empty", Assert.Throws<CliException>(() => Scaffold.Write(folder.FullName, "Harbor.Emails")).Message);
-            Assert.Throws<CliException>(() => Scaffold.Write(folder.FullName, "../Elsewhere"));
+            Assert.Contains("isn't a project's name", Assert.Throws<CliException>(() => Scaffold.Write(folder.FullName, "src/Harbor-Emails")).Message);
             Assert.Contains("Version=", File.ReadAllText(Path.Combine(folder.FullName, "Harbor.Emails", "Harbor.Emails.csproj")));
 
             File.WriteAllText(Path.Combine(folder.FullName, "Directory.Packages.props"), "<Project />");
             Scaffold.Write(folder.FullName, "Central.Emails");
             Assert.DoesNotContain("Version=", File.ReadAllText(Path.Combine(folder.FullName, "Central.Emails", "Central.Emails.csproj")));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("src/Harbor.Emails")]
+    [InlineData("./src/Harbor.Emails/")]
+    public void New_takes_a_path_whose_last_part_is_the_name(string path)
+    {
+        var folder = Directory.CreateTempSubdirectory("mailboat-path-");
+        try
+        {
+            Scaffold.Write(folder.FullName, path);
+            Assert.Contains("namespace Harbor.Emails;", File.ReadAllText(Path.Combine(folder.FullName, "src", "Harbor.Emails", "WelcomeModel.cs")));
+            Assert.True(File.Exists(Path.Combine(folder.FullName, "src", "Harbor.Emails", "Harbor.Emails.csproj")));
         }
         finally
         {

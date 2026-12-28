@@ -12,12 +12,12 @@ internal static class Samples
         [.. assembly.GetTypes().Where(t => t is { IsAbstract: false, ContainsGenericParameters: false } && typeof(IEmailTemplate).IsAssignableFrom(t))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)];
 
+    /// <summary>What a template says its emails are of.</summary>
+    public static Type ModelType(Type template) => Made(template).ModelType;
+
     public static IReadOnlyList<(string Name, Email Email)> Of(Type template)
     {
-        var made = template.GetConstructor(Type.EmptyTypes) is null
-            ? throw new EmailRenderException($"{template.Name} takes constructor parameters, so its samples can't be read. Fix: put what it says in its model.")
-            : (IEmailTemplate)Activator.CreateInstance(template)!;
-        List<(string Name, Email Email)> samples = [.. made.SampleEmails()];
+        List<(string Name, Email Email)> samples = [.. Made(template).SampleEmails()];
         if (samples.Count == 0)
         {
             throw new EmailRenderException($"{template.Name} has no samples, so nothing previews or tests it. Fix: public override IEnumerable<EmailSample<<YourModel>>> Samples() => [new(\"<Name>\", new(...))].");
@@ -26,6 +26,10 @@ internal static class Samples
             ? throw new EmailRenderException($"{template.Name} has two samples named '{twice.Key}'. Fix: name each for what it shows.")
             : samples;
     }
+
+    private static IEmailTemplate Made(Type template) => template.GetConstructor(Type.EmptyTypes) is null
+        ? throw new EmailRenderException($"{template.Name} takes constructor parameters, so its samples can't be read. Fix: put what it says in its model.")
+        : (IEmailTemplate)Activator.CreateInstance(template)!;
 }
 
 /// <summary>The app's side of <c>dotnet mailboat</c>: called by the tool's worker, by name, in the process that loaded the app's templates.</summary>
@@ -78,8 +82,12 @@ internal static class PreviewHost
             throw new EmailRenderException($"{template.Name} has no sample named '{request.Sample}' in this build.");
         }
         var renderer = new EmailRenderer(new MailboatOptions { BaseUrl = request.BaseUrl is null ? null : new Uri(request.BaseUrl) });
-        var (email, findings) = await renderer.InspectAsync(sample.Email).ConfigureAwait(false);
-        return new(email.Subject, email.Html, email.Text, Encoding.UTF8.GetByteCount(email.Html), findings);
+        var type = Mailboat.Preview.Samples.ModelType(template);
+        // Read first: a render may change what its model holds.
+        var model = EditableModel.Of(type, sample.Email.Model);
+        var asked = request.Model is { } edited ? new Email(template, EditableModel.Read(type, edited)) : sample.Email;
+        var (email, findings) = await renderer.InspectAsync(asked).ConfigureAwait(false);
+        return new(email.Subject, email.Html, email.Text, Encoding.UTF8.GetByteCount(email.Html), findings, model);
     }
 
     private static string Said(Exception e) => e is EmailRenderException ? e.Message : e.ToString();

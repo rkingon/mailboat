@@ -25,6 +25,8 @@ public abstract class EmailTemplate<TTemplate, TModel> : ComponentBase, IEmailTe
     [SuppressMessage("Design", "CA1000:Do not declare static members on generic types", Justification = "Called on the template, which isn't generic: Welcome.For(model).")]
     public static Email For(TModel model) => new(typeof(TTemplate), model);
 
+    Type IEmailTemplate.ModelType => typeof(TModel);
+
     IEnumerable<(string Name, Email Email)> IEmailTemplate.SampleEmails() => Samples().Select(s => (s.Name, For(s.Model)));
 }
 
@@ -49,6 +51,8 @@ public sealed record RenderedEmail(string Subject, string Html, string Text);
 internal interface IEmailTemplate
 {
     string Subject { get; }
+
+    Type ModelType { get; }
 
     IEnumerable<(string Name, Email Email)> SampleEmails();
 }

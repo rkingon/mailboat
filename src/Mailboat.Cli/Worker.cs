@@ -40,8 +40,8 @@ internal sealed class Worker : IDisposable
         }
     }
 
-    public async Task<PreviewEmail> RenderAsync(string template, string sample, string baseUrl, CancellationToken cancellationToken) =>
-        (await AskAsync(new(0, template, sample, baseUrl), cancellationToken)).Email!;
+    public async Task<PreviewEmail> RenderAsync(string template, string sample, string baseUrl, CancellationToken cancellationToken, JsonElement? model = null) =>
+        (await AskAsync(new(0, template, sample, baseUrl, model), cancellationToken)).Email!;
 
     private async Task<PreviewResponse> AskAsync(PreviewRequest request, CancellationToken cancellationToken)
     {

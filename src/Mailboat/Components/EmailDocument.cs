@@ -32,7 +32,7 @@ public sealed class EmailDocument : EmailContainerComponent
         builder.AddAttribute(4, "xmlns:o", "urn:schemas-microsoft-com:office:office");
         // Without the 96 DPI setting, Outlook on a scaled Windows display draws images at the wrong size.
         builder.AddMarkupContent(5, """
-            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]--></head>
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no"><!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]--></head>
             """);
         builder.OpenElement(6, "body");
         builder.AddAttribute(7, "class", "mailboat-body");

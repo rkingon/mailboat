@@ -111,6 +111,33 @@ public sealed class PipelineTests
         Assert.DoesNotContain("data-mailboat", body);
     }
 
+    private const string Button = "<table><tbody><tr><td data-mailboat=\"button-space\"><table><tbody><tr><td data-mailboat=\"button\"><a class=\"mailboat-button a\" href=\"https://x.example\">x</a></td></tr></tbody></table></td></tr></tbody></table>";
+
+    [Theory]
+    [InlineData("", "0 0 16px")]
+    [InlineData(".a { margin: 0 }", "0")]
+    [InlineData(".a { margin: -4px auto 8px }", "0 0 8px")]
+    public void A_buttons_margin_is_the_padding_around_it(string css, string space)
+    {
+        var body = Body(css, Button);
+        Assert.StartsWith($"<table><tbody><tr><td style=\"padding:{space}\"><table>", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("margin", body);
+    }
+
+    [Fact]
+    public void A_buttons_margin_in_a_query_is_around_it_too() =>
+        Assert.Equal("@media (max-width: 600px){.m1{padding-bottom:4px!important}}", Head("@media (max-width: 600px) { .a { margin-bottom: 4px } }", Button));
+
+    [Fact]
+    public void Dark_mode_is_claimed_only_by_an_email_that_has_it()
+    {
+        const string claim = "<meta name=\"color-scheme\" content=\"light dark\">";
+        const string dark = "@media (prefers-color-scheme: dark) { .a { color: white } }";
+        Assert.Contains(claim, Run(dark, "<p class=\"a\">x</p>").Email.Html);
+        Assert.DoesNotContain("color-scheme", Run(dark, "<p>x</p>").Email.Html);
+        Assert.DoesNotContain("color-scheme", Run("@media (max-width: 600px) { .a { color: red } }", "<p class=\"a\">x</p>").Email.Html);
+    }
+
     [Fact]
     public void Urls_are_made_whole()
     {
