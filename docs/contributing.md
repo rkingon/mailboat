@@ -24,9 +24,11 @@ dotnet pack -c Release -p:Version=0.1.0-dev.$(date +%s) -o <your-feed>
 
 ## A release
 
-On a branch, `dotnet keybump release --draft` merges the waiting notes into `CHANGELOG.md`; write the entry's opening
-paragraph, and move each `PublicAPI.Unshipped.txt` into its `Shipped`. Merging it to `main` publishes every package from
-that commit, then tags it.
+A push to `main` with notes waiting opens or rebuilds a **Release x.y.z** pull request. Write its opening paragraph in
+`CHANGELOG.md`, where it says `TODO(keybump)`, and merge it: that publishes every package from the merge's commit, then
+tags it. Nothing is tagged or pushed to nuget.org by hand.
+
+Before merging one, move each `PublicAPI.Unshipped.txt`'s entries into its `Shipped` in a pull request of their own.
 
 ## In real clients
 

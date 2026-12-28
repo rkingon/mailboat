@@ -1,1 +1,137 @@
 #nullable enable
+Mailboat.Anchor
+Mailboat.Anchor.Anchor() -> void
+Mailboat.Anchor.Href.get -> string!
+Mailboat.Anchor.Href.set -> void
+Mailboat.Button
+Mailboat.Button.Align.get -> string?
+Mailboat.Button.Align.set -> void
+Mailboat.Button.Button() -> void
+Mailboat.Button.Href.get -> string!
+Mailboat.Button.Href.set -> void
+Mailboat.Column
+Mailboat.Column.Column() -> void
+Mailboat.Column.VerticalAlign.get -> string!
+Mailboat.Column.VerticalAlign.set -> void
+Mailboat.Column.Width.get -> string?
+Mailboat.Column.Width.set -> void
+Mailboat.Container
+Mailboat.Container.Container() -> void
+Mailboat.Container.Width.get -> int
+Mailboat.Container.Width.set -> void
+Mailboat.Divider
+Mailboat.Divider.Divider() -> void
+Mailboat.Email
+Mailboat.EmailComponent
+Mailboat.EmailComponent.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Mailboat.EmailComponent.AdditionalAttributes.set -> void
+Mailboat.EmailComponent.Class.get -> string?
+Mailboat.EmailComponent.Class.set -> void
+Mailboat.EmailComponent.EmailComponent() -> void
+Mailboat.EmailComponent.Style.get -> string?
+Mailboat.EmailComponent.Style.set -> void
+Mailboat.EmailContainerComponent
+Mailboat.EmailContainerComponent.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Mailboat.EmailContainerComponent.ChildContent.set -> void
+Mailboat.EmailContainerComponent.EmailContainerComponent() -> void
+Mailboat.EmailDocument
+Mailboat.EmailDocument.Dir.get -> string!
+Mailboat.EmailDocument.Dir.set -> void
+Mailboat.EmailDocument.EmailDocument() -> void
+Mailboat.EmailDocument.Lang.get -> string!
+Mailboat.EmailDocument.Lang.set -> void
+Mailboat.EmailDocument.Preview.get -> string?
+Mailboat.EmailDocument.Preview.set -> void
+Mailboat.EmailRenderException
+Mailboat.EmailRenderException.EmailRenderException() -> void
+Mailboat.EmailRenderException.EmailRenderException(string! message) -> void
+Mailboat.EmailRenderException.EmailRenderException(string! message, System.Exception! innerException) -> void
+Mailboat.EmailRenderer
+Mailboat.EmailRenderer.EmailRenderer(Mailboat.MailboatOptions? options = null) -> void
+Mailboat.EmailRenderer.RenderAsync(Mailboat.Email! email, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? theme = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Mailboat.RenderedEmail!>!
+Mailboat.EmailSample<TModel>
+Mailboat.EmailSample<TModel>.<Clone>$() -> Mailboat.EmailSample<TModel>!
+Mailboat.EmailSample<TModel>.Deconstruct(out string! Name, out TModel Model) -> void
+Mailboat.EmailSample<TModel>.EmailSample(string! Name, TModel Model) -> void
+Mailboat.EmailSample<TModel>.Equals(Mailboat.EmailSample<TModel>? other) -> bool
+Mailboat.EmailSample<TModel>.Model.get -> TModel
+Mailboat.EmailSample<TModel>.Model.init -> void
+Mailboat.EmailSample<TModel>.Name.get -> string!
+Mailboat.EmailSample<TModel>.Name.init -> void
+Mailboat.EmailStylesheetAttribute
+Mailboat.EmailStylesheetAttribute.Component.get -> string?
+Mailboat.EmailStylesheetAttribute.Css.get -> string!
+Mailboat.EmailStylesheetAttribute.EmailStylesheetAttribute(string! path, string! css, string? component) -> void
+Mailboat.EmailStylesheetAttribute.Path.get -> string!
+Mailboat.EmailTemplate<TTemplate, TModel>
+Mailboat.EmailTemplate<TTemplate, TModel>.EmailTemplate() -> void
+Mailboat.EmailTemplate<TTemplate, TModel>.Model.get -> TModel
+Mailboat.EmailTemplate<TTemplate, TModel>.Model.set -> void
+Mailboat.Heading
+Mailboat.Heading.Heading() -> void
+Mailboat.Heading.Level.get -> int
+Mailboat.Heading.Level.set -> void
+Mailboat.IEmailRenderer
+Mailboat.IEmailRenderer.RenderAsync(Mailboat.Email! email, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? theme = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Mailboat.RenderedEmail!>!
+Mailboat.Image
+Mailboat.Image.Alt.get -> string!
+Mailboat.Image.Alt.set -> void
+Mailboat.Image.Height.get -> int?
+Mailboat.Image.Height.set -> void
+Mailboat.Image.Image() -> void
+Mailboat.Image.Src.get -> string!
+Mailboat.Image.Src.set -> void
+Mailboat.Image.Width.get -> int
+Mailboat.Image.Width.set -> void
+Mailboat.MailboatOptions
+Mailboat.MailboatOptions.BaseUrl.get -> System.Uri?
+Mailboat.MailboatOptions.BaseUrl.set -> void
+Mailboat.MailboatOptions.MailboatOptions() -> void
+Mailboat.MailboatOptions.Theme.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Mailboat.MailboatOptions.Theme.set -> void
+Mailboat.MailboatServiceCollectionExtensions
+Mailboat.MsoOnly
+Mailboat.MsoOnly.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Mailboat.MsoOnly.ChildContent.set -> void
+Mailboat.MsoOnly.MsoOnly() -> void
+Mailboat.NotMso
+Mailboat.NotMso.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Mailboat.NotMso.ChildContent.set -> void
+Mailboat.NotMso.NotMso() -> void
+Mailboat.Paragraph
+Mailboat.Paragraph.Paragraph() -> void
+Mailboat.RenderedEmail
+Mailboat.RenderedEmail.<Clone>$() -> Mailboat.RenderedEmail!
+Mailboat.RenderedEmail.Deconstruct(out string! Subject, out string! Html, out string! Text) -> void
+Mailboat.RenderedEmail.Equals(Mailboat.RenderedEmail? other) -> bool
+Mailboat.RenderedEmail.Html.get -> string!
+Mailboat.RenderedEmail.Html.init -> void
+Mailboat.RenderedEmail.RenderedEmail(string! Subject, string! Html, string! Text) -> void
+Mailboat.RenderedEmail.Subject.get -> string!
+Mailboat.RenderedEmail.Subject.init -> void
+Mailboat.RenderedEmail.Text.get -> string!
+Mailboat.RenderedEmail.Text.init -> void
+Mailboat.Row
+Mailboat.Row.Row() -> void
+Mailboat.Row.Stack.get -> bool
+Mailboat.Row.Stack.set -> void
+Mailboat.Section
+Mailboat.Section.Section() -> void
+Mailboat.Spacer
+Mailboat.Spacer.Height.get -> int
+Mailboat.Spacer.Height.set -> void
+Mailboat.Spacer.Spacer() -> void
+abstract Mailboat.EmailTemplate<TTemplate, TModel>.Samples() -> System.Collections.Generic.IEnumerable<Mailboat.EmailSample<TModel>!>!
+abstract Mailboat.EmailTemplate<TTemplate, TModel>.Subject.get -> string!
+override Mailboat.EmailSample<TModel>.Equals(object? obj) -> bool
+override Mailboat.EmailSample<TModel>.GetHashCode() -> int
+override Mailboat.EmailSample<TModel>.ToString() -> string!
+override Mailboat.RenderedEmail.Equals(object? obj) -> bool
+override Mailboat.RenderedEmail.GetHashCode() -> int
+override Mailboat.RenderedEmail.ToString() -> string!
+static Mailboat.EmailSample<TModel>.operator !=(Mailboat.EmailSample<TModel>? left, Mailboat.EmailSample<TModel>? right) -> bool
+static Mailboat.EmailSample<TModel>.operator ==(Mailboat.EmailSample<TModel>? left, Mailboat.EmailSample<TModel>? right) -> bool
+static Mailboat.EmailTemplate<TTemplate, TModel>.For(TModel model) -> Mailboat.Email!
+static Mailboat.MailboatServiceCollectionExtensions.AddMailboat(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Mailboat.MailboatOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Mailboat.RenderedEmail.operator !=(Mailboat.RenderedEmail? left, Mailboat.RenderedEmail? right) -> bool
+static Mailboat.RenderedEmail.operator ==(Mailboat.RenderedEmail? left, Mailboat.RenderedEmail? right) -> bool

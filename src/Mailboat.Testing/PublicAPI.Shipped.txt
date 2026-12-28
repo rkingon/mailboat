@@ -1,1 +1,14 @@
 #nullable enable
+Mailboat.Testing.EmailSamples
+Mailboat.Testing.EmailSnapshot
+Mailboat.Testing.EmailTestException
+Mailboat.Testing.EmailTestException.EmailTestException() -> void
+Mailboat.Testing.EmailTestException.EmailTestException(string! message) -> void
+Mailboat.Testing.EmailTestException.EmailTestException(string! message, System.Exception! innerException) -> void
+Mailboat.Testing.SampleEmail
+Mailboat.Testing.SampleEmail.Email.get -> Mailboat.Email!
+Mailboat.Testing.SampleEmail.Name.get -> string!
+Mailboat.Testing.SampleEmail.Template.get -> string!
+override Mailboat.Testing.SampleEmail.ToString() -> string!
+static Mailboat.Testing.EmailSamples.In(System.Reflection.Assembly! templates) -> System.Collections.Generic.IReadOnlyList<Mailboat.Testing.SampleEmail!>!
+static Mailboat.Testing.EmailSnapshot.VerifyAsync(Mailboat.Testing.SampleEmail! sample, Mailboat.MailboatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), string! testFile = "") -> System.Threading.Tasks.Task!

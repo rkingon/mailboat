@@ -1,6 +1,6 @@
 ---
 status: declined
-release: next
+release: 0.1.0
 from: the design
 ---
 
