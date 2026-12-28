@@ -1,0 +1,15 @@
+@inherits EmailTemplate<Invoice, string>
+@using Mailboat.Tests.Elsewhere
+<EmailDocument>
+    <Mailboat.Tests.Emails.Billing.Card>
+        @if (Model.Length > 0)
+        {
+            <Paragraph class="shared">@Model</Paragraph>
+        }
+    </Mailboat.Tests.Emails.Billing.Card>
+    <Renamed>Elsewhere</Renamed>
+</EmailDocument>
+@code {
+    public override string Subject => "Invoice\r\nBcc: someone@example.com";
+    public override IEnumerable<EmailSample<string>> Samples() => [new("One", "one")];
+}

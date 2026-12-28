@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <Import Project="../../src/Mailboat/build/Mailboat.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Mailboat/Mailboat.csproj" />
+    <ProjectReference Include="../../src/Mailboat.Testing/Mailboat.Testing.csproj" />
+    <!-- Both: the generator embeds this project's own CSS, and the rules' tests run the analyzer. -->
+    <ProjectReference Include="../../src/Mailboat.Analyzers/Mailboat.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="../../samples/Mailboat.Sample/Mailboat.Sample.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+    <EmbeddedResource Include="../../docs/rules.md" LogicalName="rules.md" />
+  </ItemGroup>
+  <Import Project="../../src/Mailboat/build/Mailboat.targets" />
+</Project>

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mailboat/Mailboat.csproj" />
+    <Project Path="src/Mailboat.Analyzers/Mailboat.Analyzers.csproj" />
+    <Project Path="src/Mailboat.Cli/Mailboat.Cli.csproj" />
+    <Project Path="src/Mailboat.Testing/Mailboat.Testing.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Mailboat.Sample/Mailboat.Sample.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mailboat.Cli.Tests/Mailboat.Cli.Tests.csproj" />
+    <Project Path="tests/Mailboat.Tests/Mailboat.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <Description>$(MailboatTagline) Every template's samples as test cases, and each email held to the snapshot it was accepted as, in any test framework.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Mailboat/Mailboat.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" Visible="false" />
+    <InternalsVisibleTo Include="Mailboat.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+@inherits EmailTemplate<Injected, string>
+@inject Greeter Greeter
+<EmailDocument><Paragraph>@Greeter.Greet(Model)</Paragraph></EmailDocument>
+@code {
+    public override string Subject => Model;
+    public override IEnumerable<EmailSample<string>> Samples() => [new("One", "one")];
+}

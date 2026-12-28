@@ -1,0 +1,27 @@
+.line {
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.total {
+    padding: 12px 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: bold;
+}
+
+.amount {
+    text-align: right;
+}
+
+.small {
+    margin: 0 0 4px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.half {
+    padding: 0 8px 0 0;
+}

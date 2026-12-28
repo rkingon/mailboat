@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- What the package's build/ and analyzers/ folders give a consumer, from this repository's own source. -->
+  <Import Project="../../src/Mailboat/build/Mailboat.props" />
+  <ItemGroup>
+    <ProjectReference Include="../../src/Mailboat/Mailboat.csproj" />
+    <ProjectReference Include="../../src/Mailboat.Analyzers/Mailboat.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Import Project="../../src/Mailboat/build/Mailboat.targets" />
+</Project>

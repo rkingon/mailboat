@@ -1,0 +1,6 @@
+@inherits EmailTemplate<Plain, string>
+<EmailDocument><Card><Paragraph class="shared">@Model</Paragraph></Card></EmailDocument>
+@code {
+    public override string Subject => $"Plain {Model}";
+    public override IEnumerable<EmailSample<string>> Samples() => [new("One", "one"), new("Two", "two")];
+}

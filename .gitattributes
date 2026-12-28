@@ -1,0 +1,4 @@
+# Line ends are LF in the repository, whatever a checkout does: explain and the snapshots read LF.
+*.md text eol=lf
+*.html text eol=lf
+*.txt text eol=lf

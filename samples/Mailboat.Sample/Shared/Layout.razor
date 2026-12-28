@@ -1,0 +1,19 @@
+<EmailDocument Preview="@Preview" class="page">
+    <Container>
+        <Section class="logo">
+            <Image Src="/logo.png" Alt="Harbor" Width="96" Height="32" />
+        </Section>
+        <Section class="card">
+            @ChildContent
+        </Section>
+        <Section class="footer">
+            <Paragraph class="muted">Harbor, 1 Quay Street · <Anchor Href="/preferences" class="muted">Email preferences</Anchor></Paragraph>
+        </Section>
+    </Container>
+</EmailDocument>
+
+@code {
+    [Parameter] public string? Preview { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

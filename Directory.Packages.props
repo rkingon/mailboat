@@ -1,0 +1,17 @@
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="AngleSharp" Version="1.11.4" />
+    <!-- 10.0.15 and below bring a Microsoft.Extensions.Validation with a known vulnerability (GHSA-rqwp-67g9-2w53). -->
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+
+    <!-- Roslyn components target the compiler the SDK ships. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+
+    <!-- Tests -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>dotnet-mailboat</ToolCommandName>
+    <AssemblyName>dotnet-mailboat</AssemblyName>
+    <PackageId>Mailboat.Cli</PackageId>
+    <RootNamespace>Mailboat.Cli</RootNamespace>
+    <RollForward>Major</RollForward>
+    <Description>$(MailboatTagline) The dotnet mailboat tool: previews every template as it's edited, checks and exports them, scaffolds a templates project, and explains each rule.</Description>
+    <!-- A console program has no caller's context to capture. -->
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="../Shared/PreviewProtocol.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="Ui/*" LogicalName="ui/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../docs/rules.md" LogicalName="rules.md" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" Visible="false" />
+    <InternalsVisibleTo Include="Mailboat.Cli.Tests" />
+  </ItemGroup>
+</Project>

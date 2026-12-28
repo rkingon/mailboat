@@ -1,0 +1,21 @@
+Subject: Receipt for order 1042
+
+Thanks for your order
+
+Order 1042
+
+Mooring rope, 10 m  $24.50
+Fender  $18.00
+Total  $42.50
+
+---
+
+Deliver to
+
+1 Quay Street, Porthaven
+
+Questions?
+
+help@harbor.example
+
+Harbor, 1 Quay Street · Email preferences (https://app.example/preferences)

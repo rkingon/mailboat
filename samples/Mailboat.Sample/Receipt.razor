@@ -1,0 +1,41 @@
+@inherits EmailTemplate<Receipt, ReceiptModel>
+
+<Layout Preview="@($"{Total} for {Model.Lines.Count} items")">
+    <Heading>Thanks for your order</Heading>
+    <Paragraph class="muted">Order @Model.Number</Paragraph>
+    @foreach (var line in Model.Lines)
+    {
+        <Row>
+            <Column class="line">@line.Name</Column>
+            <Column Width="96" class="line amount">@Money(line.Amount)</Column>
+        </Row>
+    }
+    <Row>
+        <Column class="total">Total</Column>
+        <Column Width="96" class="total amount">@Total</Column>
+    </Row>
+    <Divider />
+    <Row Stack>
+        <Column Width="50%" class="half">
+            <Heading Level="2" class="small">Deliver to</Heading>
+            <Paragraph>@Model.Address</Paragraph>
+        </Column>
+        <Column Width="50%" class="half">
+            <Heading Level="2" class="small">Questions?</Heading>
+            <Paragraph><Anchor Href="mailto:help@harbor.example" class="link">help@@harbor.example</Anchor></Paragraph>
+        </Column>
+    </Row>
+</Layout>
+
+@code {
+    private string Total => Money(Model.Lines.Sum(l => l.Amount));
+
+    public override string Subject => $"Receipt for order {Model.Number}";
+
+    public override IEnumerable<EmailSample<ReceiptModel>> Samples() =>
+    [
+        new("Two lines", new("1042", "1 Quay Street, Porthaven", [new("Mooring rope, 10 m", 24.50m), new("Fender", 18m)])),
+    ];
+
+    private static string Money(decimal amount) => amount.ToString("$#,##0.00", System.Globalization.CultureInfo.InvariantCulture);
+}

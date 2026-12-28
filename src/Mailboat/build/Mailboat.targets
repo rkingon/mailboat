@@ -1,0 +1,23 @@
+<Project>
+  <!-- The project's stylesheets, for the rules and the generator that embeds them. Its components are Razor's to list, already. -->
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' != 'true'">
+    <_MailboatCss Include="**/*.css" Exclude="$(DefaultItemExcludes);$(BaseOutputPath)/**;$(BaseIntermediateOutputPath)/**;wwwroot/**;**/node_modules/**;**/.*/**" />
+    <AdditionalFiles Include="@(_MailboatCss)" Exclude="@(AdditionalFiles)" />
+    <UpToDateCheckInput Include="@(_MailboatCss)" />
+  </ItemGroup>
+
+  <!--
+    What dotnet mailboat runs the templates from, written where it asks: the assembly, every assembly it loads, and the folders
+    to watch. Asked for only by the tool; any other build writes nothing.
+  -->
+  <Target Name="_MailboatPreview" AfterTargets="Build" DependsOnTargets="ResolvePackageAssets;ResolveReferences" Condition="'$(MailboatPreviewFile)' != ''">
+    <ItemGroup>
+      <_MailboatPreviewLine Include="target|$(TargetPath)" />
+      <_MailboatPreviewLine Include="reference|%(RuntimeCopyLocalItems.FullPath)" Condition="'@(RuntimeCopyLocalItems)' != ''" />
+      <_MailboatPreviewLine Include="reference|%(ReferenceCopyLocalPaths.FullPath)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
+      <_MailboatPreviewLine Include="folder|$(MSBuildProjectDirectory)" />
+      <_MailboatPreviewLine Include="folder|$([System.IO.Path]::GetDirectoryName('%(ReferencePath.MSBuildSourceProjectFile)'))" Condition="'%(ReferencePath.MSBuildSourceProjectFile)' != ''" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(MailboatPreviewFile)" Lines="@(_MailboatPreviewLine)" Overwrite="true" />
+  </Target>
+</Project>

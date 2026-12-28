@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mailboat</title>
+  <link rel="icon" href="/_mailboat/icon.svg">
+  <link rel="stylesheet" href="/_mailboat/app.css">
+  <script src="/_mailboat/app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <header><strong>Mailboat</strong><span id="status" role="status"></span></header>
+    <nav id="templates" aria-label="Templates"></nav>
+  </aside>
+  <main>
+    <section id="errors" hidden aria-label="Build errors"></section>
+    <div id="bar" hidden>
+      <div class="about">
+        <h1 id="subject"></h1>
+        <p id="size"></p>
+      </div>
+      <div class="controls">
+        <div class="group" id="view" role="group" aria-label="View">
+          <button data-value="preview">Preview</button><button data-value="text">Text</button><button data-value="html">HTML</button>
+        </div>
+        <div class="group" id="width" role="group" aria-label="Width">
+          <button data-value="375">Phone</button><button data-value="768">Tablet</button><button data-value="full">Full</button>
+        </div>
+        <div class="group" id="scheme" role="group" aria-label="Colour scheme">
+          <button data-value="light">Light</button><button data-value="dark">Dark</button>
+        </div>
+      </div>
+    </div>
+    <section id="findings" hidden aria-label="What a mail client would break"></section>
+    <div id="stage">
+      <iframe id="frame" title="The email" hidden></iframe>
+      <pre id="source" hidden tabindex="0"></pre>
+      <p id="empty">Building…</p>
+    </div>
+  </main>
+</body>
+</html>

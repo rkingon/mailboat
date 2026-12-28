@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- A .razor.css here is Mailboat's to inline; Blazor's isolation would tie it to its own component's elements, never a primitive's. -->
+    <ScopedCssEnabled Condition="'$(UsingMicrosoftNETSdkWeb)' != 'true'">false</ScopedCssEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="RootNamespace" />
+    <CompilerVisibleProperty Include="ProjectDir" />
+    <CompilerVisibleProperty Include="UsingMicrosoftNETSdkWeb" />
+  </ItemGroup>
+</Project>

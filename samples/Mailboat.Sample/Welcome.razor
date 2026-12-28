@@ -1,0 +1,23 @@
+@inherits EmailTemplate<Welcome, WelcomeModel>
+
+<Layout Preview="@($"Your berth is ready, {Model.Name}")">
+    <Heading>Welcome aboard, @Model.Name</Heading>
+    @if (Model.Berth is { } berth)
+    {
+        <Paragraph>Berth <strong>@berth</strong> is yours from today.</Paragraph>
+    }
+    <Paragraph>Finish setting up and we'll have everything ready when you arrive.</Paragraph>
+    <Button Href="/setup" class="brand">Finish setting up</Button>
+    <Spacer Height="24" />
+    <Paragraph class="muted">Didn't sign up? Ignore this email.</Paragraph>
+</Layout>
+
+@code {
+    public override string Subject => $"Welcome aboard, {Model.Name}";
+
+    public override IEnumerable<EmailSample<WelcomeModel>> Samples() =>
+    [
+        new("With a berth", new("Ada", "B12")),
+        new("No berth yet", new("Grace")),
+    ];
+}

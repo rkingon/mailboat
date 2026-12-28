@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    # A no-changelog label added or removed re-runs the check it waives.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # keybump's check --base reads back to the pull request's merge base.
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build -c Release
+      - run: dotnet test --project tests/Mailboat.Tests -c Release --no-build
+      - run: dotnet test --project tests/Mailboat.Cli.Tests -c Release --no-build
+      - run: dotnet pack -c Release --no-build -o artifacts
+      - run: dotnet tool restore
+      - run: dotnet keybump check
+      - if: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+        run: dotnet keybump check --base "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}

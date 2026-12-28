@@ -1,0 +1,12 @@
+@inherits EmailTemplate<Loaded, string>
+<EmailDocument>@if (_name is null) { <Card>Waiting</Card> } else { <Paragraph>@_name</Paragraph> }</EmailDocument>
+@code {
+    private string? _name;
+    public override string Subject => $"For {_name}";
+    public override IEnumerable<EmailSample<string>> Samples() => [new("One", "one")];
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Yield();
+        _name = Model;
+    }
+}
