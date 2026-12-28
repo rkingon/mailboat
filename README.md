@@ -21,7 +21,7 @@ dotnet mailboat dev --project src/YourApp.Emails
 ```
 
 `new` writes a Razor class library that references `Mailboat`, with one email in it. Templates live in a project of their
-own ([why](docs/rules.md#mail009)); the app references that project.
+own ([why](https://github.com/rkingon/mailboat/blob/main/docs/rules.md#mail009)); the app references that project.
 
 ## A template
 
@@ -138,4 +138,4 @@ who is told what, and never sees HTML.
   Before a new layout goes out, `export` it and open it in the clients you care about, Outlook on Windows first.
 - **Tailwind.** The CSS is yours.
 
-[The rules](docs/rules.md) · [Decisions](docs/decisions) · [Changelog](CHANGELOG.md)
+[The rules](https://github.com/rkingon/mailboat/blob/main/docs/rules.md) · [Decisions](https://github.com/rkingon/mailboat/tree/main/docs/decisions) · [Changelog](https://github.com/rkingon/mailboat/blob/main/CHANGELOG.md)

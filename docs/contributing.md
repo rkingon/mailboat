@@ -22,6 +22,12 @@ dotnet pack -c Release -p:Version=0.1.0-dev.$(date +%s) -o <your-feed>
 - **Public API** is in each package's `PublicAPI.Unshipped.txt`. A build says what's missing.
 - **A change** users would notice adds `.keybump/<slug>.md` (`dotnet keybump add`); never edit `CHANGELOG.md`.
 
+## A release
+
+On a branch, `dotnet keybump release --draft` merges the waiting notes into `CHANGELOG.md`; write the entry's opening
+paragraph, and move each `PublicAPI.Unshipped.txt` into its `Shipped`. Merging it to `main` publishes every package from
+that commit, then tags it.
+
 ## In real clients
 
 No test here opens a mail client. After a change to a primitive or to what the pipeline writes, `export` the sample and
