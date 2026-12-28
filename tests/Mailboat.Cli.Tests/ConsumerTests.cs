@@ -112,6 +112,13 @@ public sealed class ConsumerTests(Consumer consumer) : IClassFixture<Consumer>
             Assert.Contains("@media (min-width:0px)", framed);
             using var simple = new StringContent("{}", System.Text.Encoding.UTF8, "text/plain");
             Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await client.PostAsync(new Uri("/_mailboat/email", UriKind.Relative), simple)).StatusCode);
+            foreach (var malformed in new[] { "null", "{}", "{" })
+            {
+                using var json = new StringContent(malformed, System.Text.Encoding.UTF8, "application/json");
+                var refused = await client.PostAsync(new Uri("/_mailboat/email", UriKind.Relative), json);
+                Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+                Assert.Contains("Fix:", await refused.Content.ReadAsStringAsync());
+            }
 
             if (!OperatingSystem.IsWindows())
             {

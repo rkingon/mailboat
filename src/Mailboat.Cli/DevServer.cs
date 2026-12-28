@@ -103,11 +103,11 @@ internal static partial class DevServer
                 context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
                 return;
             }
-            var asked = await context.Request.ReadFromJsonAsync<EmailRequest>(PreviewProtocol.Json, context.RequestAborted);
             context.Response.ContentType = "application/json; charset=utf-8";
             try
             {
-                var email = await RenderAsync(asked!.Template, asked.Sample, asked.Model, context.RequestAborted);
+                var asked = await AskedAsync(context.Request);
+                var email = await RenderAsync(asked.Template, asked.Sample, asked.Model, context.RequestAborted);
                 await context.Response.WriteAsync(JsonSerializer.Serialize(new { email, frame = rendered.Add(email.Html) }, PreviewProtocol.Json));
             }
             catch (CliException e)
@@ -134,6 +134,21 @@ internal static partial class DevServer
         app.UseEndpoints(_ => { });
         app.UseStaticFiles(new StaticFileOptions { FileProvider = Directory.Exists(assets) ? new PhysicalFileProvider(assets) : new NullFileProvider() });
         return app;
+
+        static async Task<EmailRequest> AskedAsync(HttpRequest request)
+        {
+            try
+            {
+                if (await request.ReadFromJsonAsync<EmailRequest>(PreviewProtocol.Json, request.HttpContext.RequestAborted) is { Template: not null, Sample: not null } asked)
+                {
+                    return asked;
+                }
+            }
+            catch (JsonException)
+            {
+            }
+            throw new CliException("That isn't an email to render. Fix: { \"template\": \"<full name>\", \"sample\": \"<name>\" }.");
+        }
 
         async Task<PreviewEmail> RenderAsync(string template, string sample, JsonElement? model, CancellationToken cancellationToken)
         {

@@ -14,4 +14,5 @@ for each is code nobody keeps. The model's own type already says every field, so
 
 The app's own Mailboat makes the schema and reads the edit, since only its process has the type. Numbers cross as strings:
 a browser would round a `long` or drop a `decimal`'s last zero. A model that wouldn't come back from JSON whole isn't
-editable and says why, rather than rendering with something missing.
+editable and says why, rather than rendering with something missing: that covers what JSON leaves out (`[JsonIgnore]`, a
+subclass's own properties) and a number in a `JsonElement`, which has no type to cross as.

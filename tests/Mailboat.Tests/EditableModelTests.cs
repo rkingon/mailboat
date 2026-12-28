@@ -61,6 +61,57 @@ public sealed class EditableModelTests
     public void A_model_an_edit_would_lose_something_of_says_so() =>
         Assert.Contains("Fix:", EditableModel.Of(typeof(Guarded), Guarded.With("kept")).Problem);
 
+    public class Berthed
+    {
+        public string Name { get; init; } = "";
+    }
+
+    public sealed class Moored : Berthed
+    {
+        public string Rope { get; init; } = "";
+    }
+
+    public sealed record Holding(string Name)
+    {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string Secret { get; init; } = "";
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string Loud => Name.ToUpperInvariant();
+
+        public Berthed? Boat { get; init; }
+
+        public object? Anything { get; init; }
+
+        public JsonElement? Payload { get; init; }
+
+#pragma warning disable CA1051 // Fields are what's tested.
+        public int Count;
+#pragma warning restore CA1051
+    }
+
+    public static TheoryData<Holding> Lossy =>
+    [
+        new Holding("Ada") { Secret = "kept" },
+        new Holding("Ada") { Boat = new Moored { Name = "Tern", Rope = "Hemp" } },
+        new Holding("Ada") { Anything = 42 },
+        new Holding("Ada") { Payload = JsonDocument.Parse("""{ "id": [9007199254740993] }""").RootElement },
+    ];
+
+    [Theory]
+    [MemberData(nameof(Lossy), DisableDiscoveryEnumeration = true)]
+    public void What_an_edit_would_change_unseen_is_not_editable(Holding model) =>
+        Assert.Contains("Fix:", EditableModel.Of(typeof(Holding), model).Problem);
+
+    [Fact]
+    public void A_field_and_what_json_ignores_but_comes_back_are_editable()
+    {
+        var model = EditableModel.Of(typeof(Holding), new Holding("Ada") { Count = 42, Boat = new() { Name = "Tern" }, Payload = JsonDocument.Parse("""{ "id": "a" }""").RootElement });
+        Assert.Null(model.Problem);
+        var edited = Assert.IsType<Holding>(EditableModel.Read(typeof(Holding), model.Values.Deserialize<JsonElement>()));
+        Assert.Equal((42, "Tern"), (edited.Count, edited.Boat!.Name));
+    }
+
     [Fact]
     public void A_model_json_cannot_hold_says_so() =>
         Assert.Contains("can't be read as JSON", EditableModel.Of(typeof(Func<int>), () => 1).Problem);
